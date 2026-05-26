@@ -1,0 +1,22 @@
+services:
+  firefox:
+    image: jlesage/firefox:latest
+    container_name: ha-kiosk
+    ports:
+      - "5800:5800"   # noVNC (browser access)
+      - "5900:5900"   # VNC (client access)
+    environment:
+      - FF_OPEN_URL=${HA_URL}
+      - FF_KIOSK=1
+      - VNC_PASSWORD=${VNC_PASSWORD}
+      - DISPLAY_WIDTH=${DISPLAY_WIDTH:-1024}
+      - DISPLAY_HEIGHT=${DISPLAY_HEIGHT:-600}
+      - TZ=${TZ:-Europe/Warsaw}
+      - FF_PREF_dark=layout.css.prefers-color-scheme.content-override=0
+      - FF_PREF_cache_mem=browser.cache.memory.enable=true
+      - FF_PREF_cache_mem_size=browser.cache.memory.capacity=524288
+      - FF_PREF_webrender=gfx.webrender.software=true
+    volumes:
+      - ./firefox-config:/config
+    shm_size: 4g
+    restart: unless-stopped
